@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-dishes">
+    <h1>🍽️ Gestion des Plats</h1>
+    <button class="btn btn-primary" onclick="openModal()">➕ Ajouter</button>
+    {% if dishes %}
+    <table><tr><th>Nom</th><th>Prix</th><th>Catégorie</th><th>Actions</th></tr>
+    {% for dish in dishes %}
+    <tr><td>{{ dish.name }}</td><td>{{ "%.2f"|format(dish.price) }}€</td><td>{{ dish.category }}</td><td><button onclick="deleteDish({{ dish.id }})">🗑️</button></td></tr>
+    {% endfor %}
+    </table>
+    {% endif %}
+</div>
+<div id="modal" style="display:none"><form id="dishForm"><input type="text" id="dishName" placeholder="Nom" required><input type="number" id="dishPrice" placeholder="Prix" step="0.01" required><button type="submit">Enregistrer</button></form></div>
+<script>
+function openModal() { document.getElementById('modal').style.display = 'block'; }
+function deleteDish(id) { if(confirm('Confirmer?')) { fetch(`/api/dishes/${id}`, {method: 'DELETE'}); location.reload(); }}
+document.getElementById('dishForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    await fetch('/api/dishes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name: document.getElementById('dishName').value, price: document.getElementById('dishPrice').value})
+    });
+    location.reload();
+});
+</script>
+{% endblock %}

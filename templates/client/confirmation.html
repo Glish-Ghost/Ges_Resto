@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="confirmation-page">
+    {% if order %}
+        <div class="confirmation-success">
+            <h1>✅ Commande Confirmée!</h1>
+            <p>#{{ order.id }}</p>
+        </div>
+        <div class="order-details">
+            <p><strong>Nom:</strong> {{ order.client_name }}</p>
+            <p><strong>Montant:</strong> {{ "%.2f"|format(order.total_price) }}€</p>
+            <p><strong>Statut:</strong> {{ order.status }}</p>
+            <p><strong>Paiement:</strong> {{ order.payment_status }}</p>
+        </div>
+        <a href="/client" class="btn btn-primary">Retour au Menu</a>
+    {% else %}
+        <p>Commande non trouvée</p>
+    {% endif %}
+</div>
+{% endblock %}

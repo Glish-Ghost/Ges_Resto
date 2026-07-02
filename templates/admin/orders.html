@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-orders">
+    <h1>📦 Commandes</h1>
+    <div class="filters">
+        <a href="/admin/orders?status=all" class="filter-btn">Toutes</a>
+        <a href="/admin/orders?status=pending" class="filter-btn">Attente</a>
+        <a href="/admin/orders?status=ready" class="filter-btn">Prêtes</a>
+        <a href="/admin/orders?status=delivered" class="filter-btn">Livrées</a>
+    </div>
+    {% if orders %}
+    <div class="orders-list">
+    {% for order in orders %}
+    <div class="order-card">
+        <h3>#{{ order.id }} - {{ order.client_name }}</h3>
+        <p>{{ "%.2f"|format(order.total_price) }}€ | <span class="badge badge-{{ order.status }}">{{ order.status }}</span></p>
+        <div class="status-buttons">
+            <button onclick="updateStatus({{ order.id }}, 'pending')">Attente</button>
+            <button onclick="updateStatus({{ order.id }}, 'preparing')">Prep</button>
+            <button onclick="updateStatus({{ order.id }}, 'ready')">Prête</button>
+            <button onclick="updateStatus({{ order.id }}, 'delivered')">Livrée</button>
+        </div>
+    </div>
+    {% endfor %}
+    </div>
+    {% endif %}
+</div>
+<script>
+async function updateStatus(id, status) {
+    await fetch(`/api/orders/${id}/status`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status})
+    });
+    location.reload();
+}
+</script>
+{% endblock %}

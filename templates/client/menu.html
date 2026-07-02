@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="client-page">
+    <div class="menu-header"><h1>🍽️ Menu</h1></div>
+    <div class="cart-floating" id="cartFloat"><span id="cartCount">0</span></div>
+    
+    <div class="menu-container">
+        {% for dish in dishes %}
+        <div class="dish-card">
+            <h3>{{ dish.name }}</h3>
+            <p>{{ dish.description }}</p>
+            <p class="price">{{ "%.2f"|format(dish.price) }}€</p>
+            <button onclick="addToCart({{ dish.id }}, '{{ dish.name }}', {{ dish.price }})">🛒 Ajouter</button>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="checkout-section">
+        <h2>🛒 Panier</h2>
+        <div id="cartItems"></div>
+        <form id="checkoutForm">
+            <input type="text" id="clientName" placeholder="Nom" required>
+            <input type="tel" id="clientPhone" placeholder="Tél">
+            <input type="email" id="clientEmail" placeholder="Email">
+            <button type="submit">Commander</button>
+        </form>
+    </div>
+</div>
+<script>
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+function addToCart(id, name, price) {
+    cart.push({dish_id: id, name, price, quantity: 1});
+    localStorage.setItem('cart', JSON.stringify(cart));
+    document.getElementById('cartCount').textContent = cart.length;
+    renderCart();
+}
+function renderCart() {
+    const div = document.getElementById('cartItems');
+    if (!cart.length) { div.innerHTML = '<p>Panier vide</p>'; return; }
+    div.innerHTML = cart.map((item, i) => `<div>${item.name} - ${item.price}€ <button onclick="cart.splice(${i}, 1); renderCart(); localStorage.setItem('cart', JSON.stringify(cart));">✕</button></div>`).join('');
+}
+document.getElementById('checkoutForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            client_name: document.getElementById('clientName').value,
+            client_phone: document.getElementById('clientPhone').value,
+            client_email: document.getElementById('clientEmail').value,
+            items: cart
+        })
+    });
+    if (res.ok) {
+        const data = await res.json();
+        localStorage.removeItem('cart');
+        window.location.href = `/client/confirmation/${data.id}`;
+    }
+});
+renderCart();
+</script>
+{% endblock %}

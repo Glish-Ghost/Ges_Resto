@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-dashboard">
+    <h1>📊 Tableau de Bord</h1>
+    <div class="stats-grid">
+        <div class="stat-card"><h3>Commandes</h3><p class="stat-value">{{ total_orders }}</p></div>
+        <div class="stat-card"><h3>En Attente</h3><p class="stat-value">{{ pending }}</p></div>
+        <div class="stat-card"><h3>Chiffre</h3><p class="stat-value">{{ "%.2f"|format(revenue) }}€</p></div>
+    </div>
+    <div class="admin-menu">
+        <a href="/admin/dishes" class="admin-card"><h3>🍽️ Plats</h3><p>Gérer</p></a>
+        <a href="/admin/orders" class="admin-card"><h3>📦 Commandes</h3><p>Gérer</p></a>
+    </div>
+    <h2>Récentes</h2>
+    {% if recent_orders %}
+    <table><tr><th>ID</th><th>Client</th><th>Total</th><th>Statut</th></tr>
+    {% for order in recent_orders %}
+    <tr><td>#{{ order.id }}</td><td>{{ order.client_name }}</td><td>{{ "%.2f"|format(order.total_price) }}€</td><td><span class="badge badge-{{ order.status }}">{{ order.status }}</span></td></tr>
+    {% endfor %}
+    </table>
+    {% endif %}
+</div>
+{% endblock %}
